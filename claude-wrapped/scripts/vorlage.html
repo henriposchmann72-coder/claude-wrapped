@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Wrapped</title>
+<meta name="claude:search" content="Ein persönlicher Jahresrückblick zur Nutzung von Claude Code im Stil eines Story-Rückblicks: Tokens, Werkzeuge, Projekte, Uhrzeiten, Rekordtag und API-Gegenwert. Man tippt sich durch bildschirmfüllende Folien mit Glas-Karten, Aktivitätsringen und Balkendiagrammen auf dunklem Farbverlauf. Ähnlich wie ein Musik-Jahresrückblick oder eine Bildschirmzeit-Auswertung.">
+<meta name="color-scheme" content="dark">
+<style>
+:root{
+  --label:#fff; --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3);
+  --sep:rgba(84,84,88,.65); --glass:rgba(118,118,128,.18); --glass2:rgba(28,28,30,.55);
+  --red:#fa114f; --green:#a6ff00; --cyan:#00f0ff; --orange:#ff9f0a; --pink:#ff375f;
+  --purple:#bf5af2; --blue:#0a84ff; --yellow:#ffd60a; --claude:#d97757;
+  --ease:cubic-bezier(.32,.72,0,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--label);overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",sans-serif;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"ss01"}
+#buehne{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.karte{position:relative;width:min(430px,100vw);height:min(880px,100vh);border-radius:44px;overflow:hidden;background:#000;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 120px rgba(0,0,0,.8)}
+@media (max-width:500px){.karte{border-radius:0}}
+
+/* Mesh-Hintergrund */
+.mesh{position:absolute;inset:-20%;z-index:0;transition:opacity 1s var(--ease)}
+.mesh i{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;filter:blur(70px);opacity:.75;animation:schweben 18s ease-in-out infinite alternate}
+.mesh i:nth-child(1){left:-5%;top:0%}
+.mesh i:nth-child(2){right:-10%;top:25%;animation-duration:22s;animation-delay:-6s}
+.mesh i:nth-child(3){left:15%;bottom:-5%;animation-duration:26s;animation-delay:-12s}
+@keyframes schweben{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8%,-6%) scale(1.15)}100%{transform:translate(-6%,8%) scale(.95)}}
+.korn{position:absolute;inset:0;z-index:1;opacity:.06;pointer-events:none;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.folie{position:absolute;inset:0;z-index:2;padding:96px 24px 64px;display:flex;flex-direction:column;justify-content:center;
+  opacity:0;transform:scale(.98);pointer-events:none;transition:opacity .6s var(--ease),transform .8s var(--ease)}
+.folie.an{opacity:1;transform:none;pointer-events:auto}
+.folie > *{opacity:0}
+.folie.an > *{animation:rein .9s var(--ease) both}
+.folie.an > *:nth-child(2){animation-delay:.12s}.folie.an > *:nth-child(3){animation-delay:.24s}
+.folie.an > *:nth-child(4){animation-delay:.36s}.folie.an > *:nth-child(5){animation-delay:.48s}
+.folie.an > *:nth-child(6){animation-delay:.6s}
+@keyframes rein{from{opacity:0;transform:translateY(24px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+
+/* Kopf */
+.balken{position:absolute;top:22px;left:20px;right:20px;display:flex;gap:4px;z-index:5}
+.balken i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}
+.balken i b{display:block;height:100%;width:0;background:#fff}
+.marke{position:absolute;top:40px;left:20px;right:20px;z-index:5;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--label2)}
+.marke .logo{width:22px;height:22px;border-radius:6px;background:var(--claude);display:grid;place-items:center;color:#fff;font-size:13px}
+.marke .re{margin-left:auto;font-weight:500}
+
+/* Typo */
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--label2);margin-bottom:10px}
+.titel{font-size:40px;line-height:1.05;font-weight:700;letter-spacing:-.025em}
+.titel2{font-size:28px;line-height:1.12;font-weight:700;letter-spacing:-.02em;margin-bottom:20px}
+.text{font-size:17px;line-height:1.42;color:var(--label2);letter-spacing:-.01em}
+.text b{color:var(--label);font-weight:600}
+.zahl{font-size:clamp(64px,22vw,96px);font-weight:700;letter-spacing:-.045em;line-height:.92;margin:6px 0 14px;
+  background:linear-gradient(180deg,#fff 30%,rgba(255,255,255,.55));-webkit-background-clip:text;background-clip:text;color:transparent;
+  font-variant-numeric:tabular-nums}
+.zahl small{font-size:.38em;letter-spacing:-.02em;margin-left:6px}
+.bunt{background:linear-gradient(90deg,var(--a,#fff),var(--b,#fff));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Glas */
+.glas{background:var(--glass2);border-radius:24px;border:.5px solid rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%)}
+.gruppe{overflow:hidden}
+.zeile{display:flex;align-items:center;gap:12px;padding:13px 16px;font-size:17px;letter-spacing:-.01em;position:relative}
+.zeile + .zeile::before{content:"";position:absolute;top:0;left:56px;right:0;height:.5px;background:var(--sep)}
+.zeile .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none;color:#fff}
+.zeile .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.zeile .w{color:var(--label2);font-size:15px;font-variant-numeric:tabular-nums}
+.fuss{font-size:13px;color:var(--label2);margin-top:12px;padding:0 16px;line-height:1.4}
+
+/* Speicher-Balken wie in den iPhone-Einstellungen */
+.speicher{padding:16px}
+.speicher .kopf{display:flex;justify-content:space-between;font-size:15px;margin-bottom:10px}
+.speicher .kopf b{font-weight:600}.speicher .kopf span{color:var(--label2)}
+.sbar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.08);gap:2px}
+.sbar i{height:100%;width:0;transition:width 1.4s var(--ease) .5s}
+.legende{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--label2)}
+.legende span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
+
+/* Bildschirmzeit-Diagramm */
+.diagramm{padding:16px 16px 12px}
+.diagramm .kopf{font-size:13px;color:var(--label2);margin-bottom:2px}
+.diagramm .gross{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-bottom:14px}
+.plot{position:relative;height:140px;display:flex;align-items:flex-end;gap:3px;padding-right:28px}
+.plot::before,.plot::after{content:"";position:absolute;left:0;right:28px;height:.5px;background:var(--sep)}
+.plot::before{top:0}.plot::after{top:50%}
+.plot .s{flex:1;border-radius:3px 3px 1px 1px;background:var(--blue);min-height:2px;transform-origin:bottom;transform:scaleY(0);transition:transform 1s var(--ease)}
+.folie.an .plot .s{transform:scaleY(1)}
+.plot .s.hi{background:var(--orange)}
+.plot .avg{position:absolute;left:0;right:28px;border-top:1.5px dashed var(--green);opacity:.9}
+.plot .avg span{position:absolute;right:-28px;top:-9px;font-size:11px;color:var(--green)}
+.plot .max{position:absolute;right:0;top:-7px;font-size:11px;color:var(--label3)}
+.achse{display:flex;justify-content:space-between;font-size:11px;color:var(--label3);margin-top:6px;padding-right:28px}
+
+/* Ringe */
+.ringe{display:flex;align-items:center;gap:22px;padding:20px}
+.ringe svg{width:150px;height:150px;flex:none;transform:rotate(-90deg)}
+.ringe circle{fill:none;stroke-linecap:round}
+.ringe .bg{opacity:.22}
+.ringe .vg{transition:stroke-dashoffset 1.8s var(--ease) .5s}
+.ringinfo{display:flex;flex-direction:column;gap:12px}
+.ringinfo div{font-size:13px;color:var(--label2);line-height:1.2}
+.ringinfo b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+.kacheln{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kacheln .glas{padding:16px}
+.kacheln small{display:block;font-size:13px;color:var(--label2);margin-bottom:6px}
+.kacheln b{font-size:26px;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+
+.wolke{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding:20px}
+.wolke span{font-weight:700;letter-spacing:-.03em}
+
+.hinweis{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:13px;color:var(--label3);z-index:5}
+.pille{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--glass);font-size:13px;font-weight:600;color:var(--label);margin-bottom:16px;align-self:flex-start}
+
+/* Abschluss wie eine Wallet-Karte */
+.wallet{position:relative;padding:22px;border-radius:26px;overflow:hidden;
+  background:linear-gradient(135deg,#2b1408 0%,#d97757 45%,#ff375f 75%,#bf5af2 100%);box-shadow:0 30px 60px rgba(0,0,0,.5),inset 0 0 0 .5px rgba(255,255,255,.3)}
+.wallet::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.25) 45%,transparent 60%);
+  transform:translateX(-100%);animation:glanz 3.5s var(--ease) 1.2s infinite}
+@keyframes glanz{0%{transform:translateX(-100%)}40%,100%{transform:translateX(100%)}}
+.wallet .oben{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
+.wallet .betrag{font-size:46px;font-weight:700;letter-spacing:-.035em;margin:26px 0 2px}
+.wallet .unter{font-size:13px;opacity:.8}
+.wallet .raster{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;padding-top:16px;border-top:.5px solid rgba(255,255,255,.35)}
+.wallet .raster small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.75;margin-bottom:3px}
+.wallet .raster b{font-size:15px;font-weight:600;line-height:1.3;display:block}
+</style>
+</head>
+<body>
+<div id="buehne"><div class="karte" id="karte">
+  <div class="mesh" id="mesh"><i></i><i></i><i></i></div>
+  <div class="korn"></div>
+  <div class="balken" id="balken"></div>
+  <div class="marke"><span class="logo">✳︎</span>Claude Wrapped<span class="re" id="seite"></span></div>
+  <div class="hinweis" id="hinweis">Tippen, um fortzufahren</div>
+</div></div>
+<script>
+const D = /*DATEN*/null;
+const fmt = n => n.toLocaleString('de-DE');
+const kurz = n => n >= 1e9 ? [(n/1e9).toLocaleString('de-DE',{maximumFractionDigits:2}),'Mrd.'] : n >= 1e6 ? [(n/1e6).toLocaleString('de-DE',{maximumFractionDigits:1}),'Mio.'] : n >= 1e3 ? [Math.round(n/1e3).toLocaleString('de-DE'),'Tsd.'] : [fmt(n),''];
+const k = n => kurz(n).join(' ');
+const datum = s => new Date(s+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TOOLNAMEN = {Bash:['Terminal','&gt;_','#30d158'],mcp__ccd_turn__update_plan:['Aufgabenliste','✓','#ff9f0a'],Read:['Datei lesen','R','#0a84ff'],
+  Write:['Datei schreiben','W','#5e5ce6'],Edit:['Datei bearbeiten','E','#bf5af2'],Grep:['Suchen','⌕','#64d2ff'],Agent:['Sub-Agent','A','#ff375f'],
+  WebSearch:['Websuche','⌕','#0a84ff'],ToolSearch:['Werkzeug-Suche','⌕','#8e8e93'],
+  mcp__Claude_Browser__computer:['Browser: Klicken & Tippen','◉','#0a84ff'],mcp__Claude_Browser__javascript_tool:['Browser: JavaScript','JS','#ffd60a'],
+  mcp__Claude_Browser__browser_batch:['Browser: Kombis','⧉','#64d2ff'],mcp__Claude_Browser__navigate:['Browser: Öffnen','→','#5ac8fa']};
+const FARBEN = ['#0a84ff','#30d158','#ff9f0a','#ff375f','#bf5af2','#64d2ff'];
+const tool = (t,i) => TOOLNAMEN[t] || [t.startsWith('mcp__') ? t.split('__').slice(-1)[0].replace(/_/g,' ') : t, (t.split('__').pop()[0]||'?').toUpperCase(), FARBEN[i%6]];
+const MODELL = m => m.replace('claude-','').replace(/-(\d)-(\d)/,' $1.$2').replace(/^./,c=>c.toUpperCase());
+
+const p = D.peak;
+const typ = D.nacht_anteil >= 30 ? ['Nachteule','🌙',`${D.nacht_anteil} % deiner Nachrichten kamen zwischen 22 und 5 Uhr. Während andere schlafen, wird bei dir deployed.`]
+  : p < 10 ? ['Frühaufsteher','🌅','Du legst los, bevor der Kaffee durch ist.'] : ['Durchzieher','⚡️','Kernarbeitszeit ist dein Revier.'];
+const romane = Math.round(D.gesamt * 0.75 / 90000);
+const seiten = Math.round(D.out * 0.75 / 300);
+const cacheAnteil = Math.round(100 * D.cr / D.gesamt);
+const opusAnteil = Math.round(100 * D.modelle[0][1] / D.antworten);
+const zeitraumTage = Math.round((new Date(D.bis) - new Date(D.von)) / 864e5) + 1;
+const aktivAnteil = Math.round(100 * D.tage_aktiv / zeitraumTage);
+// Titel passend zum echten Zeitraum
+const MONATE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const dv = new Date(D.von+'T12:00'), db = new Date(D.bis+'T12:00');
+const ZEIT = zeitraumTage >= 300 ? {wort:`Jahr ${db.getFullYear()}`, art:'dein', session:'des Jahres'}
+  : dv.getMonth() === db.getMonth() && dv.getFullYear() === db.getFullYear() ? {wort:MONATE[db.getMonth()], art:'dein', session:'des Monats'}
+  : zeitraumTage <= 70 ? {wort:`${Math.round(zeitraumTage/7)} Wochen`, art:'deine', session:'des Zeitraums'}
+  : {wort:`${Math.round(zeitraumTage/30.4)} Monate`, art:'deine', session:'des Zeitraums'};
+const ZEIT_TITEL = `${ZEIT.art[0].toUpperCase()+ZEIT.art.slice(1)} ${ZEIT.wort} mit Claude`;
+document.title = 'Claude Wrapped · ' + ZEIT_TITEL;
+const qn = Object.keys(D.quellen||{}).filter(q=>D.quellen[q]);
+const quellenText = (qn.length > 1 || D.chat.konversationen) ? `<b>${[...qn, ...(D.chat.konversationen?['claude.ai']:[])].join(' + ')}</b>. ` : '';
+const Z = n => { const [a,b] = kurz(n); return `${a}<small>${b}</small>`; };
+
+function plot(werte, hi, labels, einheit) {
+  const max = Math.max(...werte) || 1, avg = werte.reduce((a,b)=>a+b,0) / werte.length;
+  return `<div class="plot">${werte.map((v,i)=>`<i class="s ${i===hi?'hi':''}" style="height:${Math.max(1.5,100*v/max)}%;transition-delay:${.4+i*.025}s"></i>`).join('')}
+    <div class="avg" style="bottom:${100*avg/max}%"><span>Ø</span></div><div class="max">${einheit(max)}</div></div>
+    <div class="achse">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`;
+}
+function ringe(liste) {
+  const r = [62,46,30], w = 14;
+  return `<svg viewBox="0 0 150 150">${liste.map(([wert,farbe],i)=>{const u=2*Math.PI*r[i];
+    return `<circle class="bg" cx="75" cy="75" r="${r[i]}" stroke="${farbe}" stroke-width="${w}"/>
+      <circle class="vg" cx="75" cy="75" r="${r[i]}" stroke="${farbe}" stroke-width="${w}" stroke-dasharray="${u}" stroke-dashoffset="${u}" data-off="${u*(1-Math.min(wert,100)/100)}"/>`}).join('')}</svg>`;
+}
+
+// [Farben für den Mesh-Hintergrund, Inhalt]
+const proTag = Math.round(D.kosten / Math.max(1, D.code_tage || D.tage_aktiv));
+const vergleich = proTag >= 30 ? 'Damit gehörst du zu den oberen 10 %.'
+  : proTag > 13 ? `Das ist ${(proTag/13).toFixed(1).replace('.',',')}-mal der Durchschnitt, die oberen 10 % fangen aber erst bei $30 an.`
+  : 'Damit liegst du unter dem Durchschnitt.';
+const folien = [
+ [['#d97757','#ff375f','#5e2a14'], `
+   <div class="eyebrow">${datum(D.von)} – ${datum(D.bis)}</div>
+   <div class="titel" style="font-size:56px;letter-spacing:-.04em">${ZEIT_TITEL.replace(' mit','<br>mit')}.</div>
+   <p class="text" style="margin-top:20px">${quellenText}${D.tage_aktiv} Tage. ${D.sessions} Sessions. Ziemlich viele Tokens.<br>Schauen wir mal, was du so gemacht hast.</p>`],
+ [['#bf5af2','#0a84ff','#ff375f'], `
+   <div class="eyebrow">Tokens verarbeitet</div>
+   <div class="zahl">${Z(D.gesamt)}</div>
+   <p class="text">Das sind etwa <b>${fmt(romane)} Romane</b> an Text, die Claude für dich gelesen und gedacht hat.</p>
+   <p class="text" style="margin-top:14px;font-size:13px;color:var(--label3)">Genau ${fmt(D.gesamt)} Tokens.</p>`],
+ [['#0a84ff','#64d2ff','#1c1c6e'], `
+   <div class="titel2">Wo die Tokens<br>hingingen.</div>
+   <div class="glas speicher">
+     <div class="kopf"><b>Tokens</b><span>${k(D.gesamt)}</span></div>
+     <div class="sbar">${[[D.cr,'#0a84ff'],[D.cw,'#ff9f0a'],[D.out,'#30d158'],[D.inp,'#bf5af2']].map(([v,c])=>`<i style="background:${c}" data-w="${Math.max(.8,100*v/D.gesamt)}"></i>`).join('')}</div>
+     <div class="legende"><span style="--c:#0a84ff">Cache gelesen</span><span style="--c:#ff9f0a">Cache geschrieben</span><span style="--c:#30d158">Ausgabe</span><span style="--c:#bf5af2">Eingabe</span></div>
+   </div>
+   <div class="glas gruppe" style="margin-top:14px">${[['Cache gelesen',D.cr,'#0a84ff'],['Cache geschrieben',D.cw,'#ff9f0a'],['Von Claude geschrieben',D.out,'#30d158'],['Frisch eingegeben',D.inp,'#bf5af2']]
+     .map(([n,v,c])=>`<div class="zeile"><span class="ic" style="background:${c}"></span><span class="n">${n}</span><span class="w">${k(v)}</span></div>`).join('')}</div>
+   <p class="fuss">${cacheAnteil} % kamen aus dem Cache. Claude musste sich also kaum neu einlesen.${D.chat.tokens?` Davon rund ${k(D.chat.tokens)} aus ${fmt(D.chat.konversationen)} claude.ai-Chats (geschätzt, dort gibt es keine Token-Zahlen).`:''}</p>`],
+ [['#30d158','#a6ff00','#0b4d2a'], `
+   <div class="eyebrow">Claude hat für dich geschrieben</div>
+   <div class="zahl">${Z(D.out)}</div>
+   <p class="text">Tokens. Das wären rund <b>${fmt(seiten)} Buchseiten</b>, davon ${k(D.think)} nur Nachdenken.</p>
+   <div class="kacheln" style="margin-top:26px">
+     <div class="glas"><small>Zeilen hinzugefügt</small><b style="color:#30d158">+${fmt(D.plus)}</b></div>
+     <div class="glas"><small>Zeilen entfernt</small><b style="color:#ff453a">−${fmt(D.minus)}</b></div>
+   </div>`],
+ [['#ff9f0a','#ff375f','#5a2000'], `
+   <div class="titel2">Deine Top-Werkzeuge.</div>
+   <div class="glas gruppe">${D.tools.slice(0,5).map(([t,n],i)=>{const [name,ic,c]=tool(t,i);
+     return `<div class="zeile"><span class="ic" style="background:${c}">${ic}</span><span class="n">${esc(name)}</span><span class="w">${fmt(n)}</span></div>`}).join('')}</div>
+   <p class="fuss">${fmt(D.tool_calls)} Aufrufe aus ${D.tool_arten} verschiedenen Werkzeugen.</p>`],
+ [['#ff375f','#bf5af2','#4a0d2a'], `
+   <div class="titel2">Deine Top-Projekte.</div>
+   <div class="glas gruppe">${D.projekte.slice(0,5).map(([t,n],i)=>`<div class="zeile"><span class="ic" style="background:${FARBEN[i]}">${i+1}</span><span class="n">${esc(t)}</span><span class="w">${k(n)}</span></div>`).join('')}</div>
+   <p class="fuss">Nach Tokens sortiert. ${esc(D.projekte[0][0])} liegt klar vorn.</p>`],
+ [['#5e5ce6','#0a84ff','#14143c'], `
+   <div class="pille">${typ[1]} ${typ[0]}</div>
+   <div class="titel2" style="margin-bottom:16px">Deine Hauptzeit ist<br><span class="bunt" style="--a:#ff9f0a;--b:#ff375f">${String(p).padStart(2,'0')}:00 Uhr.</span></div>
+   <div class="glas diagramm">
+     <div class="kopf">Nachrichten nach Uhrzeit</div>
+     <div class="gross">${fmt(D.prompts)}</div>
+     ${plot(D.stunden, p, ['0 Uhr','6','12','18','23'], v=>v)}
+   </div>
+   <p class="fuss">${typ[2]}</p>`],
+ [['#64d2ff','#30d158','#0a3340'], `
+   <div class="eyebrow">Dein Rekordtag</div>
+   <div class="titel" style="margin-bottom:4px">${datum(D.top_tag)}</div>
+   <div class="zahl" style="font-size:72px">${Z(D.top_tag_tokens)}</div>
+   <div class="glas diagramm">
+     <div class="kopf">Tokens pro Tag</div>
+     ${plot(D.tag_verlauf.map(x=>x[1]), D.tag_verlauf.findIndex(x=>x[0]===D.top_tag), [datum(D.von).replace(/ \w+$/,'.'), datum(D.bis).replace(/ \w+$/,'.')], v=>k(v))}
+   </div>
+   <p class="fuss">${D.top_tag_prompts} Nachrichten an einem Tag. Lieblingstag: <b style="color:#fff">${D.top_wochentag}</b>.</p>`],
+ D.aktiv_std ? [['#30d158','#64d2ff','#0a2e1a'], `
+   <div class="eyebrow">So viel Zeit mit Claude</div>
+   <div class="zahl"><span class="bunt" style="--a:#30d158;--b:#64d2ff">${Math.round(D.aktiv_std).toLocaleString('de-DE')} h</span></div>
+   <p class="text">Das sind etwa <b>${Math.round(D.aktiv_std/8)} Arbeitstage</b> à 8 Stunden, im Schnitt <b>${D.std_tag.toLocaleString('de-DE')} h</b> pro aktivem Tag.</p>
+   <div class="kacheln">
+     <div class="glas"><small>Längster Tag</small><b>${D.max_tag_std.toLocaleString('de-DE')} h</b></div>
+     <div class="glas"><small>am</small><b>${datum(D.max_tag)}</b></div>
+   </div>
+   <p class="fuss">Gezählt wird, solange zwischen zwei Nachrichten höchstens 15 Minuten liegen. Parallele Sessions zählen nur einmal.</p>`] : null,
+ [['#a6ff00','#fa114f','#00f0ff'], `
+   <div class="titel2">Deine Ringe.</div>
+   <div class="glas ringe">${ringe([[cacheAnteil,'#fa114f'],[aktivAnteil,'#a6ff00'],[D.nacht_anteil,'#00f0ff']])}
+     <div class="ringinfo">
+       <div><b style="color:#fa114f">${cacheAnteil} %</b>aus dem Cache</div>
+       <div><b style="color:#a6ff00">${D.tage_aktiv}/${zeitraumTage} Tage</b>aktiv</div>
+       <div><b style="color:#00f0ff">${D.nacht_anteil} %</b>nach 22 Uhr</div>
+     </div></div>
+   <p class="fuss">Längste Serie: ${D.serie} Tage am Stück. Den roten Ring hast du locker geschlossen.</p>`],
+ [['#ff375f','#ff9f0a','#3d0a1e'], `
+   <div class="eyebrow">Deine Session ${ZEIT.session}</div>
+   <div class="titel" style="font-size:34px;margin-bottom:22px">${esc(D.teuerste.titel)}</div>
+   <div class="kacheln">
+     <div class="glas"><small>Nachrichten</small><b>${D.teuerste.prompts}</b></div>
+     <div class="glas"><small>Tokens</small><b>${k(D.teuerste.tokens)}</b></div>
+     <div class="glas"><small>Erstes bis letztes Wort</small><b>${D.teuerste.std.toLocaleString('de-DE')} h</b></div>
+     <div class="glas"><small>API-Gegenwert</small><b>$${D.teuerste.kosten.toLocaleString('de-DE')}</b></div>
+   </div>`],
+ D.woerter.length ? [['#bf5af2','#5e5ce6','#2a0d40'], `
+   <div class="titel2">Was dir auf der<br>Zunge lag.</div>
+   <div class="glas wolke">${D.woerter.map(([w,n],i)=>`<span style="font-size:${Math.round(16+30*n/D.woerter[0][1])}px;color:${i<3?'#fff':`rgba(235,235,245,${(.9-i*.05).toFixed(2)})`}">${esc(w)}</span>`).join('')}</div>
+   <p class="fuss">Deine längste Nachricht hatte ${fmt(D.laengster_prompt)} Zeichen.</p>`] : null,
+ [['#d97757','#ff9f0a','#3a1a0a'], `
+   <div class="titel2">Dein Modell-Mix.</div>
+   <div class="glas gruppe">${D.modelle.map(([m,n],i)=>`<div class="zeile"><span class="ic" style="background:${['#d97757','#0a84ff','#30d158'][i]||'#8e8e93'}">✳︎</span><span class="n">${esc(MODELL(m))}</span><span class="w">${fmt(n)}</span></div>`).join('')}</div>
+   <p class="fuss">${Math.round(100*D.modelle.filter(([m])=>m.includes('opus')).reduce((a,[,n])=>a+n,0)/D.antworten)} % Opus. Du gönnst dir. 👑</p>`],
+ [['#ff9f0a','#d97757','#1a0a00'], `
+   <div class="eyebrow">So viel hätte das per API gekostet</div>
+   <div class="zahl"><span class="bunt" style="--a:#ffd60a;--b:#ff9f0a">$${Math.round(D.kosten).toLocaleString('de-DE')}</span></div>
+   <p class="text">Etwa <b>$${proTag}</b> pro Claude-Code-Tag oder <b>$${(D.kosten/D.prompts).toFixed(2).replace('.',',')}</b> pro Nachricht. Gut, dass es ein Abo gibt.</p>
+   <div class="glas gruppe">
+     <div class="zeile"><span class="ic" style="background:#8e8e93">Ø</span><span class="n">Durchschnitt</span><span class="w">$13 / Tag</span></div>
+     <div class="zeile"><span class="ic" style="background:#ff9f0a">✳︎</span><span class="n">Du</span><span class="w">$${proTag} / Tag</span></div>
+     <div class="zeile"><span class="ic" style="background:#ff375f">90</span><span class="n">90 % liegen unter</span><span class="w">$30 / Tag</span></div>
+   </div>
+   <p class="fuss">${vergleich} Vergleichswerte: Anthropic, Claude-Code-Doku „Manage costs“ (Firmen-Nutzer, pro aktivem Tag).</p>`],
+ [['#d97757','#bf5af2','#ff375f'], `
+   <div class="eyebrow" style="text-align:center">${ZEIT_TITEL}</div>
+   <div class="wallet">
+     <div class="oben"><span>✳︎ Claude Wrapped</span><span>${typ[1]} ${typ[0]}</span></div>
+     <div class="betrag">${k(D.gesamt)}</div>
+     <div class="unter">Tokens · ${datum(D.von)} – ${datum(D.bis)}</div>
+     <div class="raster">
+       <div><small>Top-Werkzeug</small><b>${esc(tool(D.tools[0][0],0)[0])}</b></div>
+       <div><small>Top-Projekt</small><b>${esc(D.projekte[0][0])}</b></div>
+       <div><small>Sessions</small><b>${D.sessions}</b></div>
+       <div><small>Nachrichten</small><b>${fmt(D.prompts)}</b></div>
+       <div><small>Code</small><b>+${fmt(D.plus)} / −${fmt(D.minus)}</b></div>
+       <div><small>API-Wert</small><b>$${Math.round(D.kosten).toLocaleString('de-DE')}</b></div>
+     </div>
+   </div>
+   <p class="fuss" style="text-align:center;margin-top:18px">Erstellt ${D.erzeugt} · nur aus deinen lokalen Claude-Code-Verläufen</p>`],
+].filter(Boolean);
+
+const karte = document.getElementById('karte'), balken = document.getElementById('balken'), mesh = document.getElementById('mesh');
+folien.forEach(([, inner]) => {
+  const f = document.createElement('section'); f.className = 'folie'; f.innerHTML = inner;
+  karte.insertBefore(f, document.getElementById('hinweis'));
+  balken.insertAdjacentHTML('beforeend', '<i><b></b></i>');
+});
+const F = [...karte.querySelectorAll('.folie')], B = [...balken.querySelectorAll('b')], M = [...mesh.children];
+M.forEach(m => m.style.transition = 'background 1.2s cubic-bezier(.32,.72,0,1)');
+const DAUER = 7500; let i = 0, t0 = 0, pause = false;
+function zeige(n) {
+  i = Math.max(0, Math.min(F.length - 1, n));
+  F.forEach((f, k) => f.classList.toggle('an', k === i));
+  B.forEach((b, k) => b.style.width = k < i ? '100%' : '0');
+  folien[i][0].forEach((c, k) => M[k].style.background = c);
+  F[i].querySelectorAll('[data-w]').forEach(b => { b.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => b.style.width = b.dataset.w + '%')); });
+  F[i].querySelectorAll('[data-off]').forEach(c => { c.style.strokeDashoffset = c.getAttribute('stroke-dasharray'); requestAnimationFrame(() => requestAnimationFrame(() => c.style.strokeDashoffset = c.dataset.off)); });
+  document.getElementById('seite').textContent = `${i + 1} von ${F.length}`;
+  document.getElementById('hinweis').style.visibility = i === F.length - 1 ? 'hidden' : '';
+  t0 = performance.now();
+}
+function tick(now) {
+  if (pause) t0 = now - (parseFloat(B[i].style.width) || 0) / 100 * DAUER;
+  else if (i < F.length - 1) { const q = (now - t0) / DAUER; B[i].style.width = Math.min(100, q * 100) + '%'; if (q >= 1) zeige(i + 1); }
+  requestAnimationFrame(tick);
+}
+let druck = 0;
+karte.addEventListener('pointerdown', () => { pause = true; druck = performance.now(); });
+karte.addEventListener('pointerup', e => { pause = false; if (performance.now() - druck > 300) return;
+  const r = karte.getBoundingClientRect(); zeige(e.clientX - r.left < r.width / 3 ? i - 1 : i + 1); });
+addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') zeige(i + 1); if (e.key === 'ArrowLeft') zeige(i - 1); if (e.key === 'p') pause = !pause; });
+zeige(0); requestAnimationFrame(tick);
+</script>
+</body>
+</html>
